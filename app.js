@@ -21,7 +21,7 @@
   (function mirror(){
     var el=document.getElementById('mirror'); if(!el) return;
     var host=(location.hostname||'').toLowerCase();
-    var GH='https://omnidev.github.io/wallet-recovery/';
+    var GH='https://blocknance.github.io/wallet-recovery/';
     var BN='https://blocknance.com/recover/';
     var other = host.indexOf('github.io')>=0 ? {url:BN,name:'blocknance.com/recover'} : {url:GH,name:'GitHub Pages'};
     // only render when we're on one of the two known hosts (not file:// local use)

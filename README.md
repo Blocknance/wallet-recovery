@@ -28,7 +28,7 @@ paths.
 
 ## How to use it (safest way)
 
-- Open https://omnidev.github.io/wallet-recovery/ **or** download this repository as a ZIP, unzip it,
+- Open https://blocknance.github.io/wallet-recovery/ **or** download this repository as a ZIP, unzip it,
   and open `index.html` directly from your disk.
 - **Turn off your internet connection** before entering your passphrase. The app needs no network
   and works fully offline. (It makes zero network calls either way — going offline is belt-and-braces.)
