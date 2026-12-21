@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<!-- No network calls. CSP forbids any external connection: this page must work fully offline. -->
+<meta http-equiv="Content-Security-Policy"
+  content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Blocknance Wallet Recovery</title>
+<style>
+  :root{
+    --ink:#0a1020; --ink-2:#38435f; --line:#dfe4ef; --line-2:#eef1f8;
+    --bg:#f6f8fd; --card:#ffffff; --brand:#1f4bff; --brand-ink:#12255a;
+    --ok:#0f8a4d; --ok-bg:#e8f7ee; --warn:#b02a2a; --warn-bg:#fdeceC; --muted:#6b7694;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 20px 80px}
+  header.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),#5b7bff);
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;letter-spacing:-.5px}
+  h1{font-size:20px;margin:0;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+  .offline{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;
+    border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;margin:14px 0 0}
+  .dot{width:8px;height:8px;border-radius:50%;background:#cbd3e6}
+  .dot.on{background:var(--ok)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0;
+    box-shadow:0 1px 0 rgba(16,24,48,.02)}
+  .card h2{font-size:15px;margin:0 0 14px;letter-spacing:-.2px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin:0 0 6px}
+  .drop{border:1.5px dashed var(--line);border-radius:12px;padding:22px;text-align:center;cursor:pointer;
+    transition:border-color .15s,background .15s;background:var(--line-2)}
+  .drop.hover{border-color:var(--brand);background:#eef2ff}
+  .drop p{margin:6px 0 0;color:var(--muted);font-size:13px}
+  .drop strong{color:var(--brand)}
+  input[type=file]{display:none}
+  input[type=password],input[type=text]{width:100%;font:inherit;padding:12px 13px;border:1px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--ink)}
+  input:focus{outline:2px solid #c7d3ff;border-color:var(--brand)}
+  .row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .row>div{flex:1 1 240px}
+  button{font:inherit;font-weight:650;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}
+  .btn{background:var(--brand);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--brand-ink);border:1px solid var(--line)}
+  .pill{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;display:inline-block}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)}
+  .pill.no{background:var(--warn-bg);color:var(--warn)}
+  .pill.na{background:#eef1f8;color:var(--muted)}
+  .kitmeta{font-size:13px;color:var(--ink-2)}
+  .kitmeta b{color:var(--ink)}
+  .phrase{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 0}
+  .word{background:#0a1020;color:#eaf0ff;border-radius:9px;padding:9px 11px;font-family:var(--mono);font-size:13px;
+    display:flex;gap:8px}
+  .word i{color:#73b0ff;font-style:normal;min-width:16px;text-align:right;opacity:.8}
+  .addr{border-top:1px solid var(--line-2);padding:11px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+  .addr:first-of-type{border-top:0}
+  .addr .k{font-weight:650;font-size:13px;min-width:86px}
+  .addr .v{font-family:var(--mono);font-size:11.5px;word-break:break-all;color:var(--ink-2);flex:1}
+  .addr .path{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .msg{border-radius:10px;padding:11px 13px;font-size:13px;margin:12px 0 0;display:none}
+  .msg.show{display:block}
+  .msg.err{background:var(--warn-bg);color:var(--warn)}
+  .msg.good{background:var(--ok-bg);color:var(--ok)}
+  .warnbox{background:#fff8ee;border:1px solid #f3e2bf;border-radius:12px;padding:14px 16px;font-size:12.5px;color:#7a5a1a}
+  .warnbox b{color:#5a4210}
+  .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:26px;line-height:1.7}
+  .foot code{font-family:var(--mono);background:#eef1f8;padding:1px 5px;border-radius:5px}
+  .hide{display:none}
+  details{margin-top:10px}summary{cursor:pointer;font-size:13px;color:var(--brand-ink);font-weight:600}
+  @media(max-width:520px){.phrase{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div class="mark">B</div>
+    <div>
+      <h1>Blocknance Wallet Recovery</h1>
+      <p class="sub">Offline restore for your Smart Wallet Recovery Kit</p>
+    </div>
+  </header>
+  <span class="offline"><span class="dot" id="netdot"></span><span id="nettext">Checking network…</span></span>
+
+  <div class="warnbox" style="margin-top:16px">
+    <b>Before you start.</b> This tool runs entirely in your browser. Your recovery phrase and passphrase
+    never leave this device and are never sent anywhere. For maximum safety, disconnect from the internet,
+    or save this page and open it offline. Blocknance is non-custodial and cannot recover your wallet for you.
+  </div>
+
+  <!-- STEP 1: load the kit -->
+  <div class="card">
+    <h2>1 · Load your recovery kit</h2>
+    <label for="file">The JSON kit you saved: <code>blocknance-recovery-kit-….json</code></label>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose recovery kit file">
+      <strong>Choose file</strong> or drag it here
+      <p id="dropname">No file selected</p>
+    </div>
+    <input type="file" id="file" accept="application/json,.json">
+    <div class="msg" id="kitmsg"></div>
+    <div id="kitinfo" class="hide" style="margin-top:14px">
+      <div class="kitmeta">
+        Kit version <b id="m-ver"></b> · Account <b id="m-acct"></b> (<span id="m-type"></span>) ·
+        created <b id="m-created"></b><br>
+        Protection: <b id="m-kdf"></b> → <b id="m-cipher"></b>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: passphrase + decrypt -->
+  <div class="card" id="card2">
+    <h2>2 · Enter your recovery passphrase</h2>
+    <div class="row">
+      <div>
+        <label for="pass">Recovery passphrase (the one you chose when you made the kit)</label>
+        <input type="password" id="pass" autocomplete="off" spellcheck="false" placeholder="Your recovery passphrase">
+      </div>
+      <button class="btn" id="go" disabled>Recover wallet</button>
+    </div>
+    <label style="margin-top:10px;font-weight:500;color:var(--muted)">
+      <input type="checkbox" id="show"> Show passphrase
+    </label>
+    <div class="msg" id="decmsg"></div>
+  </div>
+
+  <!-- STEP 3: results -->
+  <div class="card hide" id="result">
+    <h2>3 · Your recovery phrase</h2>
+    <div class="phrase" id="phrase"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn ghost" id="copy">Copy phrase</button>
+      <button class="btn ghost" id="wipe">Clear from screen</button>
+    </div>
+
+    <h2 style="margin-top:26px">Wallet addresses</h2>
+    <div id="verifynote" class="kitmeta" style="margin-bottom:8px;color:var(--muted)"></div>
+    <div id="addrs"></div>
+
+    <details>
+      <summary>Derivation paths used</summary>
+      <div id="paths" class="addr" style="display:block;border:0;padding-top:10px"></div>
+    </details>
+  </div>
+
+  <div class="foot">
+    Blocknance Smart Wallet · Non-custodial recovery · kit format <code>bn-recovery-1</code><br>
+    This page makes no network requests. View source — it is a single file plus vendored crypto libraries.<br>
+    <span id="mirror"></span>
+  </div>
+</div>
+
+<!-- Vendored, self-contained crypto. No CDN, no network. -->
+<script src="vendor/ethers.umd.min.js"></script>
+<script src="vendor/tweetnacl.min.js"></script>
+<script src="vendor/stellar-base.min.js"></script>
+<script src="recovery-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
