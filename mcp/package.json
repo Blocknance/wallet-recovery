@@ -1,0 +1,53 @@
+{
+  "name": "@blocknance/wallet-recovery-mcp",
+  "version": "1.0.0",
+  "description": "Read-only, zero-secret MCP server for the Blocknance Smart Wallet: derive public addresses from an xpub/zpub, validate derivation paths, and get offline-recovery info. Never accepts private keys or seed phrases.",
+  "type": "module",
+  "bin": {
+    "blocknance-wallet-recovery-mcp": "server.js"
+  },
+  "main": "server.js",
+  "files": [
+    "server.js",
+    "mcp.json",
+    "server.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "keywords": [
+    "blocknance",
+    "blocknance-wallet",
+    "non-custodial-wallet",
+    "wallet-recovery",
+    "offline-wallet",
+    "mcp-server",
+    "mcp",
+    "modelcontextprotocol",
+    "bip39",
+    "bip32",
+    "stablecoins",
+    "ethereum",
+    "bitcoin"
+  ],
+  "homepage": "https://github.com/Blocknance/wallet-recovery/tree/main/mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Blocknance/wallet-recovery.git",
+    "directory": "mcp"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@scure/bip32": "^1.7.0",
+    "@scure/base": "^1.2.6",
+    "@noble/curves": "^1.9.8",
+    "@noble/hashes": "^1.8.2"
+  }
+}

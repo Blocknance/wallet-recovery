@@ -1,0 +1,26 @@
+{
+  "name": "blocknance-wallet-recovery",
+  "displayName": "Blocknance Wallet Recovery",
+  "description": "Read-only, zero-secret tools for the Blocknance Smart Wallet: derive public addresses from an xpub, validate derivation paths, and get offline-recovery info. Never accepts private keys or seed phrases.",
+  "version": "1.0.0",
+  "vendor": "BorgLayer LLC",
+  "license": "MIT",
+  "homepage": "https://github.com/Blocknance/wallet-recovery/tree/main/mcp",
+  "transport": "stdio",
+  "command": "npx",
+  "args": ["-y", "@blocknance/wallet-recovery-mcp"],
+  "tools": [
+    {
+      "name": "derive_public_addresses",
+      "description": "Derive public EVM/Bitcoin/Litecoin/Dogecoin/DigiByte addresses from an extended public key (xpub). Refuses any private key or seed phrase."
+    },
+    {
+      "name": "verify_derivation_path",
+      "description": "Validate a BIP32/44/49/84/86 or SLIP-0010 (ed25519) derivation path and check it against Blocknance Wallet standards."
+    },
+    {
+      "name": "get_offline_recovery_info",
+      "description": "Return the official offline wallet/recovery tool URL and SHA-256 verification steps."
+    }
+  ]
+}

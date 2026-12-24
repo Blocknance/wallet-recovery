@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
+  "name": "io.github.blocknance/wallet-recovery",
+  "description": "Read-only, zero-secret MCP server for the Blocknance Smart Wallet. Derives public blockchain addresses from an xpub/zpub, validates BIP32/44/84 and SLIP-0010 derivation paths, and returns verified offline-recovery info. It never accepts private keys or seed phrases.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/Blocknance/wallet-recovery",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@blocknance/wallet-recovery-mcp",
+      "version": "1.0.0",
+      "transport": { "type": "stdio" }
+    }
+  ],
+  "remotes": [],
+  "websiteUrl": "https://github.com/Blocknance/wallet-recovery/tree/main/mcp"
+}

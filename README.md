@@ -126,21 +126,81 @@ standard `G…` StrKey public key. Bitcoin-family addresses are shown exactly as
   in-app; those addresses are displayed from your kit and restore with the listed paths in any
   standard wallet.
 
+## Download the offline single-file build (air-gapped)
+
+For maximum security you can use a **single, self-contained HTML file** with every
+crypto library inlined — no folder, no CDN, no network. It is published on each
+[GitHub Release](https://github.com/Blocknance/wallet-recovery/releases/latest):
+
+- **`blocknance-offline-wallet.html`** — the whole app in one file
+- **`SHA256SUMS.txt`** — its published SHA-256, so you can verify integrity offline
+
+**Verify before you trust it:**
+
+```bash
+# macOS / Linux
+shasum -a 256 blocknance-offline-wallet.html
+# Windows (PowerShell)
+Get-FileHash .\blocknance-offline-wallet.html -Algorithm SHA256
+```
+
+The printed hash must match the value in `SHA256SUMS.txt` exactly. Then **disconnect
+from the internet** and open the `.html` file locally (`file://`). The file pins a
+strict `Content-Security-Policy` (`connect-src 'none'`), so the browser blocks any
+network access — the air-gapped guarantee is enforced by the browser, not just by trust.
+
+Rebuild it yourself from source at any time:
+
+```bash
+./build-offline.sh    # inlines the scripts -> blocknance-offline-wallet.html + SHA256SUMS.txt
+```
+
+## Use with AI Assistants (MCP)
+
+A **read-only, zero-secret** [Model Context Protocol](https://modelcontextprotocol.io)
+server lives in [`mcp/`](./mcp). It lets an AI assistant work with the **public** side
+of a Blocknance wallet — and it will **refuse any private key or seed phrase**.
+
+| Tool | Purpose |
+| --- | --- |
+| `derive_public_addresses` | Public EVM/BTC/LTC/DOGE/DGB addresses from an **xpub** (never a private key) |
+| `verify_derivation_path` | Validate BIP32/44/84 + SLIP-0010 paths against Blocknance standards |
+| `get_offline_recovery_info` | Official offline-tool URL + SHA-256 verification steps |
+
+**Claude Desktop** (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "blocknance-wallet-recovery": {
+      "command": "npx",
+      "args": ["-y", "@blocknance/wallet-recovery-mcp"]
+    }
+  }
+}
+```
+
+See [`mcp/README.md`](./mcp/README.md) for details, the security model, and the self-test.
+
 ## What's in this repo
 
 ```
-index.html            the app (single page)
-app.js                UI controller — no network
-recovery-core.js      decrypt (matches the wallet's kit format) + offline address re-derivation
+index.html                    the app (single page)
+app.js                        UI controller — no network
+recovery-core.js              decrypt (matches the wallet's kit format) + offline address re-derivation
 vendor/
-  ethers.umd.min.js       EVM address derivation + BIP-39 (self-contained)
-  tweetnacl.min.js        ed25519 (Solana)
-  stellar-base.min.js     Stellar keypair / StrKey
-.nojekyll             tells GitHub Pages to serve files as-is
+  ethers.umd.min.js           EVM address derivation + BIP-39 (self-contained)
+  tweetnacl.min.js            ed25519 (Solana)
+  stellar-base.min.js         Stellar keypair / StrKey
+build-offline.sh              builds the single-file blocknance-offline-wallet.html + SHA256SUMS.txt
+blocknance-offline-wallet.html  the single-file air-gapped build (also attached to each release)
+SHA256SUMS.txt                published checksum of the single-file build
+mcp/                          read-only, zero-secret MCP server (derive public addresses, validate paths)
+.nojekyll                     tells GitHub Pages to serve files as-is
 LICENSE
 ```
 
-No build step. No dependencies to install. Open `index.html` and it works.
+No build step for the app. No dependencies to install. Open `index.html` and it works.
 
 ---
 
